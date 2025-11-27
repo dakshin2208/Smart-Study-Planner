@@ -3,6 +3,7 @@ package com.studyplanner.service;
 import com.studyplanner.dto.StatisticsResponse;
 import com.studyplanner.model.StudyPlan;
 import com.studyplanner.model.StudyStatistics;
+import com.studyplanner.model.StudyStreak;
 import com.studyplanner.repository.StudyPlanRepository;
 import com.studyplanner.repository.StudyStatisticsRepository;
 import lombok.RequiredArgsConstructor;

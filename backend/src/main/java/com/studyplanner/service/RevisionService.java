@@ -86,7 +86,7 @@ public class RevisionService {
         nextRevision.setUser(revision.getUser());
         nextRevision.setFirstReviewDate(revision.getFirstReviewDate());
         nextRevision.setNextReviewDate(LocalDate.now().plusDays(nextInterval));
-        nextRevision.setReviewCount(revisionCount);
+        nextRevision.setReviewCount(reviewCount);
         nextRevision.setIntervalDays(nextInterval);
         nextRevision.setStatus("PENDING");
         
