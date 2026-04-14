@@ -19,5 +19,20 @@ public class StudyPlanResponse {
     private LocalDateTime createdAt;
     private String status;
     private List<SubjectResponse> subjects;
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public Long getUserId() { return userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
+    public LocalDate getExamDate() { return examDate; }
+    public void setExamDate(LocalDate examDate) { this.examDate = examDate; }
+    public Double getDailyStudyHours() { return dailyStudyHours; }
+    public void setDailyStudyHours(Double dailyStudyHours) { this.dailyStudyHours = dailyStudyHours; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public List<SubjectResponse> getSubjects() { return subjects; }
+    public void setSubjects(List<SubjectResponse> subjects) { this.subjects = subjects; }
 }
 

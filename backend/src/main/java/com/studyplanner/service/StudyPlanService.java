@@ -66,26 +66,63 @@ public class StudyPlanService {
         // Return response
         return mapToResponse(studyPlan);
     }
-    
+
+    @Transactional
+    public SubjectResponse addSubject(CreateSubjectRequest request) {
+        StudyPlan studyPlan = studyPlanRepository.findById(request.getStudyPlanId())
+                .orElseThrow(() -> new RuntimeException("Study plan not found"));
+
+        Subject subject = new Subject();
+        subject.setStudyPlan(studyPlan);
+        subject.setName(request.getName());
+        subject.setExamDate(request.getExamDate());
+        subject.setDifficultyLevel(request.getDifficultyLevel() != null ? request.getDifficultyLevel() : 3);
+        subject.setTotalChapters(request.getChapters().size());
+        subject = subjectRepository.save(subject);
+
+        for (CreateSubjectRequest.ChapterInput chapterInput : request.getChapters()) {
+            Chapter chapter = new Chapter();
+            chapter.setSubject(subject);
+            chapter.setName(chapterInput.getName());
+            chapter.setChapterNumber(chapterInput.getOrder());
+            chapter.setEstimatedHours(chapterInput.getEstimatedHours());
+            chapterRepository.save(chapter);
+        }
+
+        return mapSubjectToResponse(subject);
+    }
+
+    private StudyPlanResponse mapToResponse(StudyPlan studyPlan) {
+        StudyPlanResponse response = new StudyPlanResponse();
+        response.setId(studyPlan.getId());
+        if (studyPlan.getUser() != null) {
+            response.setUserId(studyPlan.getUser().getId());
+        }
+        response.setExamDate(studyPlan.getExamDate());
+        response.setDailyStudyHours(studyPlan.getDailyStudyHours());
+        response.setCreatedAt(studyPlan.getCreatedAt());
+        response.setStatus(studyPlan.getStatus());
+        
+        List<SubjectResponse> subjectResponses = studyPlan.getSubjects().stream()
+                .map(this::mapSubjectToResponse)
+                .collect(Collectors.toList());
+        response.setSubjects(subjectResponses);
+        
+        return response;
+    }
+
     private void generateSchedule(StudyPlan studyPlan, List<Chapter> chapters, LocalDate examDate, Double dailyHours) {
         LocalDate today = LocalDate.now();
         long totalDays = ChronoUnit.DAYS.between(today, examDate);
         
         if (totalDays <= 0) {
-            throw new IllegalArgumentException("Exam date must be in the future");
+            return; // Or handle as error
         }
         
         // Calculate total hours needed
         double totalHoursNeeded = chapters.stream()
                 .mapToDouble(Chapter::getEstimatedHours)
                 .sum();
-        
-        double availableHours = totalDays * dailyHours;
-        
-        if (availableHours < totalHoursNeeded) {
-            // Adjust: distribute proportionally or warn
-            // For now, we'll distribute what we can
-        }
         
         // Sort chapters by subject to balance distribution
         Map<Subject, List<Chapter>> chaptersBySubject = chapters.stream()
@@ -109,7 +146,6 @@ public class StudyPlanService {
                 Chapter chapter = cws.chapter;
                 double chapterHours = chapter.getEstimatedHours();
                 
-                // If chapter fits in remaining time, schedule it fully
                 if (chapterHours <= remainingHoursToday) {
                     DailySchedule schedule = new DailySchedule();
                     schedule.setStudyPlan(studyPlan);
@@ -117,64 +153,26 @@ public class StudyPlanService {
                     schedule.setSubject(cws.subject);
                     schedule.setChapter(chapter);
                     schedule.setScheduledHours(chapterHours);
+                    schedule.setVersion(1);
+                    schedule.setStatus("PENDING");
                     dailyScheduleRepository.save(schedule);
                     
                     remainingHoursToday -= chapterHours;
                     chapterIndex++;
                 } else {
-                    // Split chapter across multiple days if needed
-                    // For simplicity, we'll schedule partial hours
                     DailySchedule schedule = new DailySchedule();
                     schedule.setStudyPlan(studyPlan);
                     schedule.setDate(currentDate);
                     schedule.setSubject(cws.subject);
                     schedule.setChapter(chapter);
                     schedule.setScheduledHours(remainingHoursToday);
+                    schedule.setVersion(1);
+                    schedule.setStatus("PENDING");
                     dailyScheduleRepository.save(schedule);
-                    
-                    // Update chapter's remaining hours (we'll track this differently)
-                    // For now, just move to next day
                     break;
                 }
             }
-            
             currentDate = currentDate.plusDays(1);
-        }
-        
-        // Handle any remaining chapters by distributing them evenly
-        if (chapterIndex < chapterList.size()) {
-            // Distribute remaining chapters across remaining days
-            List<ChapterWithSubject> remaining = chapterList.subList(chapterIndex, chapterList.size());
-            int remainingDays = (int) ChronoUnit.DAYS.between(currentDate, examDate);
-            
-            if (remainingDays > 0) {
-                int chaptersPerDay = (int) Math.ceil((double) remaining.size() / remainingDays);
-                int currentRemainingIndex = 0;
-                
-                while (currentDate.isBefore(examDate) && currentRemainingIndex < remaining.size()) {
-                    double hoursUsed = 0;
-                    int chaptersScheduled = 0;
-                    
-                    while (hoursUsed < dailyHours && currentRemainingIndex < remaining.size() && chaptersScheduled < chaptersPerDay) {
-                        ChapterWithSubject cws = remaining.get(currentRemainingIndex);
-                        double hoursToSchedule = Math.min(cws.chapter.getEstimatedHours(), dailyHours - hoursUsed);
-                        
-                        DailySchedule schedule = new DailySchedule();
-                        schedule.setStudyPlan(studyPlan);
-                        schedule.setDate(currentDate);
-                        schedule.setSubject(cws.subject);
-                        schedule.setChapter(cws.chapter);
-                        schedule.setScheduledHours(hoursToSchedule);
-                        dailyScheduleRepository.save(schedule);
-                        
-                        hoursUsed += hoursToSchedule;
-                        currentRemainingIndex++;
-                        chaptersScheduled++;
-                    }
-                    
-                    currentDate = currentDate.plusDays(1);
-                }
-            }
         }
     }
     
@@ -192,23 +190,6 @@ public class StudyPlanService {
         StudyPlan studyPlan = studyPlanRepository.findByIdWithSubjects(id)
                 .orElseThrow(() -> new RuntimeException("Study plan not found"));
         return mapToResponse(studyPlan);
-    }
-    
-    private StudyPlanResponse mapToResponse(StudyPlan studyPlan) {
-        StudyPlanResponse response = new StudyPlanResponse();
-        response.setId(studyPlan.getId());
-        response.setUserId(studyPlan.getUser().getId());
-        response.setExamDate(studyPlan.getExamDate());
-        response.setDailyStudyHours(studyPlan.getDailyStudyHours());
-        response.setCreatedAt(studyPlan.getCreatedAt());
-        response.setStatus(studyPlan.getStatus());
-        
-        List<SubjectResponse> subjectResponses = studyPlan.getSubjects().stream()
-                .map(this::mapSubjectToResponse)
-                .collect(Collectors.toList());
-        response.setSubjects(subjectResponses);
-        
-        return response;
     }
     
     private SubjectResponse mapSubjectToResponse(Subject subject) {

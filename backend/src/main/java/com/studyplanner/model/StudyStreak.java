@@ -56,5 +56,25 @@ public class StudyStreak {
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
+
+    // Explicit Getters and Setters for reliability in demo environment
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
+    public StudyPlan getStudyPlan() { return studyPlan; }
+    public void setStudyPlan(StudyPlan studyPlan) { this.studyPlan = studyPlan; }
+    public Integer getCurrentStreak() { return currentStreak; }
+    public void setCurrentStreak(Integer currentStreak) { this.currentStreak = currentStreak; }
+    public Integer getLongestStreak() { return longestStreak; }
+    public void setLongestStreak(Integer longestStreak) { this.longestStreak = longestStreak; }
+    public LocalDate getLastStudyDate() { return lastStudyDate; }
+    public void setLastStudyDate(LocalDate lastStudyDate) { this.lastStudyDate = lastStudyDate; }
+    public Integer getTotalStudyDays() { return totalStudyDays; }
+    public void setTotalStudyDays(Integer totalStudyDays) { this.totalStudyDays = totalStudyDays; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }
 

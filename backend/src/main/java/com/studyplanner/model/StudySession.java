@@ -33,5 +33,19 @@ public class StudySession {
     
     @Column(name = "notes", columnDefinition = "TEXT")
     private String notes;
+
+    // Manual accessors to fix compilation
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public DailySchedule getDailySchedule() { return dailySchedule; }
+    public void setDailySchedule(DailySchedule dailySchedule) { this.dailySchedule = dailySchedule; }
+    public LocalDateTime getStartTime() { return startTime; }
+    public void setStartTime(LocalDateTime startTime) { this.startTime = startTime; }
+    public LocalDateTime getEndTime() { return endTime; }
+    public void setEndTime(LocalDateTime endTime) { this.endTime = endTime; }
+    public Double getActualHours() { return actualHours; }
+    public void setActualHours(Double actualHours) { this.actualHours = actualHours; }
+    public String getNotes() { return notes; }
+    public void setNotes(String notes) { this.notes = notes; }
 }
 

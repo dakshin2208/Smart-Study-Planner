@@ -63,7 +63,7 @@ public class DashboardService {
         LocalDate today = LocalDate.now();
         LocalDate examDate = studyPlan.getExamDate();
         
-        long daysRemaining = java.time.temporal.ChronoUnit.DAYS.between(today, examDate);
+        long daysRemaining = Math.max(0, java.time.temporal.ChronoUnit.DAYS.between(today, examDate));
         long hoursRemaining = daysRemaining * 24;
         
         double progressPercentage = progressStats.getOverallProgress();
