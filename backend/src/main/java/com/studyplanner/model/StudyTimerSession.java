@@ -44,5 +44,21 @@ public class StudyTimerSession {
             startTime = LocalDateTime.now();
         }
     }
+
+    // Manual getters/setters to fix compilation
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public DailySchedule getDailySchedule() { return dailySchedule; }
+    public void setDailySchedule(DailySchedule dailySchedule) { this.dailySchedule = dailySchedule; }
+    public LocalDateTime getStartTime() { return startTime; }
+    public void setStartTime(LocalDateTime startTime) { this.startTime = startTime; }
+    public LocalDateTime getPausedAt() { return pausedAt; }
+    public void setPausedAt(LocalDateTime pausedAt) { this.pausedAt = pausedAt; }
+    public Integer getDurationMinutes() { return durationMinutes; }
+    public void setDurationMinutes(Integer durationMinutes) { this.durationMinutes = durationMinutes; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }
 

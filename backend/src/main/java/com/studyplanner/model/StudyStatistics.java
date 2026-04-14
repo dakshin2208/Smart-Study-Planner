@@ -56,5 +56,25 @@ public class StudyStatistics {
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
+
+    // Explicit Getters and Setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
+    public StudyPlan getStudyPlan() { return studyPlan; }
+    public void setStudyPlan(StudyPlan studyPlan) { this.studyPlan = studyPlan; }
+    public LocalDate getDate() { return date; }
+    public void setDate(LocalDate date) { this.date = date; }
+    public Double getHoursStudied() { return hoursStudied; }
+    public void setHoursStudied(Double hoursStudied) { this.hoursStudied = hoursStudied; }
+    public Integer getChaptersCompleted() { return chaptersCompleted; }
+    public void setChaptersCompleted(Integer chaptersCompleted) { this.chaptersCompleted = chaptersCompleted; }
+    public Integer getSessionsCount() { return sessionsCount; }
+    public void setSessionsCount(Integer sessionsCount) { this.sessionsCount = sessionsCount; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }
 

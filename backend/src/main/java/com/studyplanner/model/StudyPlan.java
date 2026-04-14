@@ -36,6 +36,9 @@ public class StudyPlan {
     
     @Column(name = "status")
     private String status = "ACTIVE";
+
+    @Column(name = "current_version")
+    private Integer currentVersion = 1;
     
     @OneToMany(mappedBy = "studyPlan", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Subject> subjects = new ArrayList<>();
@@ -47,5 +50,25 @@ public class StudyPlan {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
     }
+
+    // Explicit Getters and Setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
+    public LocalDate getExamDate() { return examDate; }
+    public void setExamDate(LocalDate examDate) { this.examDate = examDate; }
+    public Double getDailyStudyHours() { return dailyStudyHours; }
+    public void setDailyStudyHours(Double dailyStudyHours) { this.dailyStudyHours = dailyStudyHours; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public Integer getCurrentVersion() { return currentVersion; }
+    public void setCurrentVersion(Integer currentVersion) { this.currentVersion = currentVersion; }
+    public List<Subject> getSubjects() { return subjects; }
+    public void setSubjects(List<Subject> subjects) { this.subjects = subjects; }
+    public List<DailySchedule> getDailySchedules() { return dailySchedules; }
+    public void setDailySchedules(List<DailySchedule> dailySchedules) { this.dailySchedules = dailySchedules; }
 }
 

@@ -81,11 +81,66 @@ public class DatabaseMigration {
                 "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, " +
                 "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, " +
                 "UNIQUE(user_id, study_plan_id, date))");
+
+            // Migration for new columns in daily_schedules
+            addColumnIfNotExists("daily_schedules", "version", "INTEGER DEFAULT 1");
+            addColumnIfNotExists("daily_schedules", "is_fallback", "BOOLEAN DEFAULT FALSE");
             
+            // Ensure no NULLs in version for the unique constraint to work
+            count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM daily_schedules WHERE version IS NULL", Integer.class);
+            log.info("Found {} rows with NULL version in daily_schedules", count);
+            if (count > 0) {
+                jdbcTemplate.execute("UPDATE daily_schedules SET version = 1 WHERE version IS NULL");
+                log.info("Updated {} rows to version 1", count);
+            }
+
+            count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM daily_schedules WHERE is_fallback IS NULL", Integer.class);
+            log.info("Found {} rows with NULL is_fallback in daily_schedules", count);
+            if (count > 0) {
+                jdbcTemplate.execute("UPDATE daily_schedules SET is_fallback = FALSE WHERE is_fallback IS NULL");
+                log.info("Updated {} rows to is_fallback = FALSE", count);
+            }
+
+            // Migration for new columns in subjects
+            addColumnIfNotExists("subjects", "difficulty_level", "INTEGER DEFAULT 3");
+            addColumnIfNotExists("subjects", "exam_date", "DATE");
+            
+            count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM subjects WHERE difficulty_level IS NULL", Integer.class);
+            log.info("Found {} rows with NULL difficulty_level in subjects", count);
+            if (count > 0) {
+                jdbcTemplate.execute("UPDATE subjects SET difficulty_level = 3 WHERE difficulty_level IS NULL");
+                log.info("Updated {} rows to difficulty_level = 3", count);
+            }
+            
+            log.info("Checking for potential duplicates that might break the unique constraint...");
+            String dupCheck = "SELECT COUNT(*) FROM daily_schedules ds1 " +
+                             "JOIN daily_schedules ds2 ON ds1.id < ds2.id " +
+                             "WHERE ds1.study_plan_id = ds2.study_plan_id " +
+                             "AND ds1.date = ds2.date " +
+                             "AND ds1.chapter_id = ds2.chapter_id " +
+                             "AND ds1.version = ds2.version";
+            Integer dups = jdbcTemplate.queryForObject(dupCheck, Integer.class);
+            log.info("Found {} potential duplicate schedule entries.", dups);
+
             log.info("Database migration completed successfully!");
         } catch (Exception e) {
             log.error("Error during database migration: {}", e.getMessage());
-            // Don't throw - allow app to start even if migration fails
+        }
+    }
+    
+    private void addColumnIfNotExists(String tableName, String columnName, String columnDefinition) {
+        try {
+            String checkColumn = "SELECT COUNT(*) FROM information_schema.columns " +
+                    "WHERE table_name = '" + tableName + "' AND column_name = '" + columnName + "'";
+            Integer count = jdbcTemplate.queryForObject(checkColumn, Integer.class);
+            
+            if (count == null || count == 0) {
+                log.info("Adding column {} to table {}...", columnName, tableName);
+                jdbcTemplate.execute("ALTER TABLE " + tableName + " ADD COLUMN " + columnName + " " + columnDefinition);
+                log.info("Column {} added successfully!", columnName);
+            }
+        } catch (Exception e) {
+            log.error("Error adding column {} to table {}: {}", columnName, tableName, e.getMessage());
         }
     }
     
